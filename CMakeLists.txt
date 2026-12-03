@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(laba_n6_lib
     
      src/objects.cpp
-)
+ "src/criterion.cpp")
 
 target_include_directories(laba_n6_lib PUBLIC
     src
