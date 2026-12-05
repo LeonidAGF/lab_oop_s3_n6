@@ -2,35 +2,51 @@
 #include <string>
 #include <memory>
 
-
 class Store final{
-	std::string addres;
-	unsigned long long id;
+	std::string addres = "";
+	unsigned long long id = 0;
 public:
-	Store(std::string& addres_, unsigned long long id_): addres(std::move(addres_)),id(id_){}
-	std::string get_addres() const { return addres; }
-	unsigned long long get_id() const { return id; }
+	Store() {}
+	Store(const std::string& addres_, unsigned long long id_);
+	std::string get_addres() const;
+	unsigned long long get_id() const;
+	void set_addres(const std::string& s);
+	void set_id(unsigned long long id_);
 };
 
 class Goods final{
-	unsigned long long id;
-	std::string name;
-	std::string category;
-	unsigned long long stock;
+	unsigned long long id = 0;
+	std::string name = "";
+	std::string category = "none";
+	unsigned long long stock = 0;
 public:
-	Goods(unsigned long long id_,std::string& name_,std::string& category_, unsigned long long stock_):id(id_),name(std::move(name_)),category(std::move(category_)),stock(stock_){}
-	std::string get_name() const { return name; }
-	std::string get_category() const { return category; }
-	unsigned long long get_id() const { return id; }
-	unsigned long long get_stock() const { return stock; }
+	Goods(){}
+	Goods(unsigned long long id_, const std::string& name_, const std::string& category_, unsigned long long stock_);
+	std::string get_name() const;
+	std::string get_category() const;
+	unsigned long long get_id() const;
+	unsigned long long get_stock() const;
+	void set_name(const std::string& s);
+	void set_category(const std::string& s);
+	void set_id(unsigned long long id_);
+	void set_stock(unsigned long long stock_);
 };
 
 class Supply {
-public:
+protected:
 	unsigned long long id = 0;
 	unsigned long long goodId = 0;
 	unsigned long long storeId = 0;
-	unsigned long long col;
+	unsigned long long col = 0;
+public:
+	unsigned long long getId() const;
+	unsigned long long getGoodId() const;
+	unsigned long long getStoreId() const;
+	unsigned long long getCol() const;
+	void setId(unsigned long long id_);
+	void setGoodId(unsigned long long id_);
+	void setStoreId(unsigned long long id_);
+	void setCol(unsigned long long col_);
 	virtual ~Supply() = default;
 	virtual std::string getTypeName() const = 0;
 	virtual double calculateCost(double basePrice) const = 0;
@@ -40,64 +56,34 @@ public:
 class FastSupply final : public Supply {
 public:
 	~FastSupply() = default;
-	std::string getTypeName() const override {
-		return "FAST";
-	}
-	double calculateCost(double basePrice) const override {
-		return col * basePrice * 2;
-	}
-	int getDeliveryDays() const override {
-		return col * ((storeId > 0) + storeId);
-	}
+	std::string getTypeName() const override;
+	double calculateCost(double basePrice) const override;
+	int getDeliveryDays() const override;
 };
 
 class RegularSupply final : public Supply {
 public:
 	~RegularSupply() = default;
-	std::string getTypeName() const override {
-		return "Regular";
-	}
-	double calculateCost(double basePrice) const override {
-		return col * basePrice;
-	}
-	int getDeliveryDays() const override {
-		return col * ((storeId > 0) + storeId) * 1000;
-	}
+	std::string getTypeName() const override;
+	double calculateCost(double basePrice) const override;
+	int getDeliveryDays() const override;
 };
 
 class SupplyFactory {
 public:
 	virtual ~SupplyFactory() = default;
 	virtual std::string getTypeName() const = 0;
-	virtual std::unique_ptr<Supply> create(int id, int prodId, int stId, int col) const = 0;
+	virtual std::unique_ptr<Supply> create(unsigned long long id, unsigned long long prodId, unsigned long long stId, unsigned long long col) const = 0;
 };
 
 class RegularSupplyFactory final : public SupplyFactory {
 public:
-	std::string getTypeName() const override {
-		return "Regular";
-	}
-	std::unique_ptr<Supply> create(int id, int prodId, int stId, int col) const override {
-		auto d = std::make_unique<RegularSupply>();
-		d->id = id;
-		d->goodId = prodId;
-		d->storeId = stId;
-		d->col = col;
-		return std::move(d);
-	}
+	std::string getTypeName() const override;
+	std::unique_ptr<Supply> create(unsigned long long id, unsigned long long prodId, unsigned long long stId, unsigned long long col) const override;
 };
 
 class FastSupplyFactory final: public SupplyFactory {
 public:
-	std::string getTypeName() const override { 
-		return "Fast";
-	}
-	std::unique_ptr<Supply> create(int id, int prodId, int stId, int col) const override {
-		auto d = std::make_unique<FastSupply>();
-		d->id = id;
-		d->goodId = prodId;
-		d->storeId = stId;
-		d->col = col;
-		return std::move(d);
-	}
+	std::string getTypeName() const override;
+	std::unique_ptr<Supply> create(unsigned long long id, unsigned long long prodId, unsigned long long stId, unsigned long long col) const override;
 };

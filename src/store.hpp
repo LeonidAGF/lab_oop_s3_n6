@@ -2,6 +2,7 @@
 #include "criterion.hpp"
 #include <vector>
 #include <unordered_map>
+#include <memory>
 
 /*
 class GoodsCriterion {
@@ -22,48 +23,50 @@ public:
     virtual bool matches(const Store& s) const = 0;
 };
 */
-
+#define ull unsigned long long
 
 class GoodsStore {
-    std::vector<Goods>store;
+    std::unordered_map<ull ,std::shared_ptr<Goods>>store;
 public:
     virtual ~GoodsStore() = default;
-    void create();
-    Goods find();
-    void update();
-    void delete_item();
-    std::vector<Goods>find(const GoodsCriterion& c);
-    std::size_t col_items(const GoodsCriterion& c);
-    std::size_t sum_stock_items(const GoodsCriterion& c);
-    std::vector<Goods> top_by_criterion(const GoodsCriterion& c, std::size_t n);
-    void delete_item(const GoodsCriterion& c);
+    virtual void create();
+    virtual Goods find();
+    virtual void update();
+    virtual void delete_item();
+    virtual std::vector<Goods>find(const GoodsCriterion& c);
+    virtual std::size_t col_items(const GoodsCriterion& c);
+    virtual std::size_t sum_stock_items(const GoodsCriterion& c);
+    virtual std::vector<Goods> top_by_criterion(const GoodsCriterion& c, std::size_t n);
+    virtual void delete_item(const GoodsCriterion& c);
 };
 
+
+
 class SupplyStore {
-    std::vector<Supply>store;
+    std::unordered_map<ull,std::shared_ptr<Supply>>store;
 public:
     virtual ~SupplyStore() = default;
-    void create();
-    Goods find();
-    void update();
-    void delete_item();
-    std::vector<Supply>find(const SupplyCriterion& c);
-    std::size_t col_items(const SupplyCriterion& c);
-    std::size_t sum_col_items(const SupplyCriterion& c);
-    std::vector<Supply> top_by_criterion(const SupplyCriterion& c, std::size_t n);
-    void delete_item(const SupplyCriterion& c);
+    virtual void create();
+    virtual Goods find();
+    virtual void updte();
+    virtual void delete_item();
+    virtual std::vector<Supply>find(const SupplyCriterion& c);
+    virtual std::size_t col_items(const SupplyCriterion& c);
+    virtual std::size_t sum_col_items(const SupplyCriterion& c);
+    virtual std::vector<Supply> top_by_criterion(const SupplyCriterion& c, std::size_t n);
+    virtual void delete_item(const SupplyCriterion& c);
 };
 
 class StoreStore {
-    std::vector<Store>store;
+    std::unordered_map<ull,std::shared_ptr<Store>>store;
 public:
     virtual ~StoreStore() = default;
-    void create();
-    Store find();
-    void update();
-    void delete_item();
-    std::vector<Store>find(const StoreCriterion& c);
-    std::size_t col_items(const StoreCriterion& c);
-    std::vector<Store> top_by_criterion(const StoreCriterion& c, std::size_t n);
-    void delete_item(const StoreCriterion& c);
+    virtual void create();
+    virtual Store find();
+    virtual void update();
+    virtual void delete_item();
+    virtual std::vector<Store>find(const StoreCriterion& c);
+    virtual std::size_t col_items(const StoreCriterion& c);
+    virtual std::vector<Store> top_by_criterion(const StoreCriterion& c, std::size_t n);
+    virtual void delete_item(const StoreCriterion& c);
 };
