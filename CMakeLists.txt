@@ -7,9 +7,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 
 add_library(laba_n6_lib
-    
      src/objects.cpp
- "src/criterion.cpp" "src/store.cpp")
+     src/criterion.cpp
+     src/store.cpp
+ "src/service.cpp")
 
 target_include_directories(laba_n6_lib PUBLIC
     src

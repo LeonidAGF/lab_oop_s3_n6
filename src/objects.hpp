@@ -1,52 +1,56 @@
 #pragma once
 #include <string>
 #include <memory>
+#include <map>
+#include <vector>
+
+using ull = unsigned long long;
 
 class Store final{
 	std::string addres = "";
-	unsigned long long id = 0;
+	ull id = 0;
 public:
 	Store() {}
-	Store(const std::string& addres_, unsigned long long id_);
+	Store(const std::string& addres_, ull id_);
 	std::string get_addres() const;
-	unsigned long long get_id() const;
+	ull get_id() const;
 	void set_addres(const std::string& s);
-	void set_id(unsigned long long id_);
+	void set_id(ull id_);
 };
 
 class Goods final{
-	unsigned long long id = 0;
+	ull id = 0;
 	std::string name = "";
 	std::string category = "none";
-	unsigned long long stock = 0;
+	ull stock = 0;
 public:
 	Goods(){}
-	Goods(unsigned long long id_, const std::string& name_, const std::string& category_, unsigned long long stock_);
+	Goods(ull id_, const std::string& name_, const std::string& category_, ull stock_);
 	std::string get_name() const;
 	std::string get_category() const;
-	unsigned long long get_id() const;
-	unsigned long long get_stock() const;
+	ull get_id() const;
+	ull get_stock() const;
 	void set_name(const std::string& s);
 	void set_category(const std::string& s);
-	void set_id(unsigned long long id_);
-	void set_stock(unsigned long long stock_);
+	void set_id(ull id_);
+	void set_stock(ull stock_);
 };
 
 class Supply {
 protected:
-	unsigned long long id = 0;
-	unsigned long long goodId = 0;
-	unsigned long long storeId = 0;
-	unsigned long long col = 0;
+	ull id = 0;
+	ull goodId = 0;
+	ull storeId = 0;
+	ull col = 0;
 public:
-	unsigned long long getId() const;
-	unsigned long long getGoodId() const;
-	unsigned long long getStoreId() const;
-	unsigned long long getCol() const;
-	void setId(unsigned long long id_);
-	void setGoodId(unsigned long long id_);
-	void setStoreId(unsigned long long id_);
-	void setCol(unsigned long long col_);
+	ull getId() const;
+	ull getGoodId() const;
+	ull getStoreId() const;
+	ull getCol() const;
+	void setId(ull id_);
+	void setGoodId(ull id_);
+	void setStoreId(ull id_);
+	void setCol(ull col_);
 	virtual ~Supply() = default;
 	virtual std::string getTypeName() const = 0;
 	virtual double calculateCost(double basePrice) const = 0;
@@ -73,17 +77,44 @@ class SupplyFactory {
 public:
 	virtual ~SupplyFactory() = default;
 	virtual std::string getTypeName() const = 0;
-	virtual std::unique_ptr<Supply> create(unsigned long long id, unsigned long long prodId, unsigned long long stId, unsigned long long col) const = 0;
+	virtual std::unique_ptr<Supply> create(ull id, ull prodId, ull stId, ull col) const = 0;
 };
 
 class RegularSupplyFactory final : public SupplyFactory {
 public:
 	std::string getTypeName() const override;
-	std::unique_ptr<Supply> create(unsigned long long id, unsigned long long prodId, unsigned long long stId, unsigned long long col) const override;
+	std::unique_ptr<Supply> create(ull id, ull prodId, ull stId, ull col) const override;
 };
 
 class FastSupplyFactory final: public SupplyFactory {
 public:
 	std::string getTypeName() const override;
-	std::unique_ptr<Supply> create(unsigned long long id, unsigned long long prodId, unsigned long long stId, unsigned long long col) const override;
+	std::unique_ptr<Supply> create(ull id, ull prodId, ull stId, ull col) const override;
+};
+
+
+
+class SupplyFactoryRegistry final{
+	std::map<std::string, std::unique_ptr<SupplyFactory>> factories_;
+public:
+	void registerFactory(std::string name, std::unique_ptr<SupplyFactory> factory) {
+		factories_[std::move(name)] = std::move(factory);
+	}
+
+	std::vector<std::string> getTypes() const {
+		std::vector<std::string> types;
+		for (const auto& el : factories_) {
+			types.push_back(el.first);
+		}
+		return types;
+	}
+
+	const SupplyFactory& getFactory(const std::string& name) const {
+		return *factories_.at(name);
+	}
+
+	std::unique_ptr<Supply> create(
+		const std::string& type,ull id, ull goodId, ull storeId, ull col) const {
+		return factories_.at(type)->create(id, goodId, storeId, col);
+	}
 };
